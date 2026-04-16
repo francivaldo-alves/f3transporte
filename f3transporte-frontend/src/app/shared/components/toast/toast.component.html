@@ -1,0 +1,13 @@
+<div class="toast-container">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast toast-{{ toast.type }}" (click)="toastService.remove(toast.id)">
+      <span class="toast-icon">{{ icons[toast.type] }}</span>
+      <span class="toast-message">{{ toast.message }}</span>
+      <button class="toast-close" aria-label="Fechar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  }
+</div>

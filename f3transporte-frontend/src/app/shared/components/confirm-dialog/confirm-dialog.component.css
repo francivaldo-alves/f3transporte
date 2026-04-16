@@ -1,0 +1,9 @@
+.confirm-modal {
+  max-width: 420px;
+}
+
+.confirm-message {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}

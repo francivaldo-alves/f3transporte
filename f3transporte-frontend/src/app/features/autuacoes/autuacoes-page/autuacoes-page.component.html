@@ -1,0 +1,69 @@
+<div class="page page-enter">
+  <div class="page-header">
+    <div>
+      <h1 class="page-header-title">Autuações</h1>
+      <p class="page-header-subtitle">Selecione um veículo para ver ou registrar autuações</p>
+    </div>
+  </div>
+
+  <!-- Busca -->
+  <div class="toolbar">
+    <div class="search-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" placeholder="Buscar por placa, marca, modelo ou proprietário..."
+             [ngModel]="filtro()" (ngModelChange)="filtro.set($event)" />
+    </div>
+    <span class="badge badge-info">{{ veiculosFiltrados.length }} veículo(s)</span>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-container"><div class="spinner"></div></div>
+  } @else if (veiculos().length === 0) {
+    <div class="empty-state">
+      <div class="empty-state-icon">🚗</div>
+      <div class="empty-state-title">Nenhum veículo cadastrado</div>
+      <div class="empty-state-text">Cadastre veículos primeiro para gerenciar autuações.</div>
+    </div>
+  } @else {
+    <div class="veiculos-grid">
+      @for (v of veiculosFiltrados; track v.id) {
+        <div class="veiculo-card"
+             [class.card-apreendido]="v.status === 'APREENDIDO'"
+             (click)="selecionar(v)">
+
+          <div class="card-status">
+            <span class="badge" [class]="v.status === 'REGULAR' ? 'badge-success' : 'badge-danger'">
+              <span class="badge-dot"></span>
+              {{ v.status === 'REGULAR' ? 'Regular' : 'Apreendido' }}
+            </span>
+          </div>
+
+          <div class="card-placa">{{ v.placa }}</div>
+          <div class="card-modelo">{{ v.marca }} {{ v.modelo }}</div>
+          <div class="card-owner">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            {{ v.proprietario.nome }}
+          </div>
+
+          <div class="card-footer">
+            <span class="card-action-hint">Ver autuações →</span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- Painel lateral de autuações -->
+@if (selecionado()) {
+  <app-autuacao-list
+    [veiculo]="selecionado()!"
+    (fechado)="fecharPainel()"
+  />
+}

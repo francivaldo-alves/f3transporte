@@ -1,0 +1,186 @@
+<div class="page page-enter">
+  <div class="page-header">
+    <div>
+      <h1 class="page-header-title">Veículos</h1>
+      <p class="page-header-subtitle">Gerencie a frota de veículos</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="exportarCsv()" title="Exportar CSV">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        CSV
+      </button>
+      <button class="btn btn-primary" (click)="novo()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Novo Veículo
+      </button>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" placeholder="Buscar placa, marca, modelo ou dono..." [ngModel]="filtro()" (ngModelChange)="filtro.set($event)" />
+    </div>
+
+    <div class="filter-tabs">
+      <button class="filter-tab" [class.active]="filtroStatus() === 'TODOS'"       (click)="filtroStatus.set('TODOS')">Todos</button>
+      <button class="filter-tab" [class.active]="filtroStatus() === 'REGULAR'"     (click)="filtroStatus.set('REGULAR')">Regulares</button>
+      <button class="filter-tab" [class.active]="filtroStatus() === 'APREENDIDO'"  (click)="filtroStatus.set('APREENDIDO')">Apreendidos</button>
+    </div>
+
+    <span class="badge badge-info result-count">{{ lista().length }} resultado(s)</span>
+  </div>
+
+  <!-- Table -->
+  @if (loading()) {
+    <div class="loading-container"><div class="spinner"></div></div>
+  } @else {
+    <div class="table-container">
+      @if (lista().length === 0) {
+        <div class="empty-state">
+          <div class="empty-state-icon">🚗</div>
+          <div class="empty-state-title">Nenhum veículo encontrado</div>
+          <div class="empty-state-text">Ajuste os filtros ou cadastre um novo veículo.</div>
+        </div>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" (click)="sort('id')">#
+                <span class="sort-icon">{{ sortIcon('id') }}</span>
+              </th>
+              <th class="sortable" (click)="sort('placa')">Placa
+                <span class="sort-icon">{{ sortIcon('placa') }}</span>
+              </th>
+              <th class="sortable" (click)="sort('marca')">Marca / Modelo
+                <span class="sort-icon">{{ sortIcon('marca') }}</span>
+              </th>
+              <th class="sortable" (click)="sort('proprietario')">Proprietário
+                <span class="sort-icon">{{ sortIcon('proprietario') }}</span>
+              </th>
+              <th class="sortable" (click)="sort('status')">Status
+                <span class="sort-icon">{{ sortIcon('status') }}</span>
+              </th>
+              <th class="sortable" (click)="sort('dataCadastro')">Cadastro
+                <span class="sort-icon">{{ sortIcon('dataCadastro') }}</span>
+              </th>
+              <th class="col-actions">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of lista(); track v.id) {
+              <tr [class.row-apreendido]="v.status === 'APREENDIDO'">
+                <td class="id-cell">#{{ v.id }}</td>
+                <td class="placa-cell"><strong>{{ v.placa }}</strong></td>
+                <td>{{ v.marca }} {{ v.modelo }}</td>
+                <td class="owner-cell">{{ v.proprietario.nome }}</td>
+                <td>
+                  <div class="status-col">
+                    <span class="badge" [class]="v.status === 'REGULAR' ? 'badge-success' : 'badge-danger'">
+                      <span class="badge-dot"></span>
+                      {{ v.status === 'REGULAR' ? 'Regular' : 'Apreendido' }}
+                    </span>
+                    @if (v.dataApreensao) {
+                      <span class="apreensao-date" [title]="'Apreendido em ' + (v.dataApreensao | date:'dd/MM/yyyy HH:mm')">
+                        {{ v.dataApreensao | date:'dd/MM/yy' }}
+                      </span>
+                    }
+                  </div>
+                </td>
+                <td class="date-cell">{{ v.dataCadastro | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <div class="actions-cell justify-end">
+
+                    <!-- Autuações -->
+                    <button class="btn btn-ghost btn-icon" title="Ver Autuações" (click)="abrirAutuacoes(v)">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                      </svg>
+                    </button>
+
+                    <!-- Apreender / Liberar -->
+                    @if (v.status === 'REGULAR') {
+                      <!-- Veículo livre → cadeado ABERTO (arco levantado de um lado) -->
+                      <button class="btn btn-ghost btn-icon btn-apreender" title="Apreender veículo" (click)="apreender(v)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                          <path d="M7 11V7a5 5 0 0 1 10 0"/>
+                        </svg>
+                      </button>
+                    } @else {
+                      <!-- Veículo apreendido → cadeado FECHADO (arco fechado dos dois lados) -->
+                      <button class="btn btn-ghost btn-icon btn-liberar" title="Remover apreensão" (click)="liberarApreensao(v)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                      </button>
+                    }
+
+                    <!-- Editar -->
+                    <button class="btn btn-ghost btn-icon" title="Editar" (click)="editar(v)">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                      </svg>
+                    </button>
+
+                    <!-- Excluir -->
+                    <button class="btn btn-ghost btn-icon btn-delete" title="Excluir" (click)="confirmarDelete(v)">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                      </svg>
+                    </button>
+
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+</div>
+
+<!-- Form Modal -->
+@if (showForm()) {
+  <app-veiculo-form
+    [veiculo]="editando()"
+    (saved)="onSaved()"
+    (cancelled)="showForm.set(false)"
+  />
+}
+
+<!-- Painel de Autuações -->
+@if (veiculoAutuacoes()) {
+  <app-autuacao-list
+    [veiculo]="veiculoAutuacoes()!"
+    (fechado)="fecharAutuacoes()"
+  />
+}
+
+<!-- Confirm Delete -->
+@if (deletando()) {
+  <app-confirm-dialog
+    title="Excluir Veículo"
+    [message]="'Deseja excluir o veículo de placa ' + deletando()!.placa + '? Esta ação não pode ser desfeita.'"
+    (confirmed)="excluir()"
+    (cancelled)="deletando.set(null)"
+  />
+}

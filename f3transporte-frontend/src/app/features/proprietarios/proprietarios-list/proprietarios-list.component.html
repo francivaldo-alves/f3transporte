@@ -1,0 +1,122 @@
+<div class="page page-enter">
+  <div class="page-header">
+    <div>
+      <h1 class="page-header-title">Proprietários</h1>
+      <p class="page-header-subtitle">Gerencie os proprietários de veículos</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="exportarCsv()" title="Exportar CSV">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        CSV
+      </button>
+      <button class="btn btn-primary" (click)="novo()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Novo Proprietário
+      </button>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" placeholder="Buscar por nome, email ou telefone..." [ngModel]="filtro()" (ngModelChange)="filtro.set($event)" />
+    </div>
+    <span class="badge badge-info">{{ lista().length }} resultado(s)</span>
+  </div>
+
+  <!-- Table -->
+  @if (loading()) {
+    <div class="loading-container"><div class="spinner"></div></div>
+  } @else {
+    <div class="table-container">
+      @if (lista().length === 0) {
+        <div class="empty-state">
+          <div class="empty-state-icon">👤</div>
+          <div class="empty-state-title">Nenhum proprietário encontrado</div>
+          <div class="empty-state-text">Clique em "Novo Proprietário" para começar.</div>
+        </div>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" (click)="sort('id')">
+                # <span class="sort-icon">{{ sortIcon('id') }}</span>
+              </th>
+              <th class="sortable" (click)="sort('nome')">
+                Nome <span class="sort-icon">{{ sortIcon('nome') }}</span>
+              </th>
+              <th class="sortable" (click)="sort('email')">
+                Email <span class="sort-icon">{{ sortIcon('email') }}</span>
+              </th>
+              <th class="sortable" (click)="sort('telefone')">
+                Telefone <span class="sort-icon">{{ sortIcon('telefone') }}</span>
+              </th>
+              <th class="col-actions">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of lista(); track p.id) {
+              <tr>
+                <td class="id-cell">#{{ p.id }}</td>
+                <td><strong>{{ p.nome }}</strong></td>
+                <td class="email-cell">{{ p.email }}</td>
+                <td class="phone-cell">{{ p.telefone }}</td>
+                <td>
+                  <div class="actions-cell justify-end">
+                    <button class="btn btn-ghost btn-icon" title="Ver Detalhes" (click)="verDetalhes(p)">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </button>
+                    <button class="btn btn-ghost btn-icon" title="Editar" (click)="editar(p)">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                      </svg>
+                    </button>
+                    <button class="btn btn-ghost btn-icon btn-delete" title="Excluir" (click)="confirmarDelete(p)">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+</div>
+
+<!-- Form Modal -->
+@if (showForm()) {
+  <app-proprietario-form
+    [proprietario]="editando()"
+    (saved)="onSaved()"
+    (cancelled)="showForm.set(false)"
+  />
+}
+
+<!-- Confirm Delete -->
+@if (deletando()) {
+  <app-confirm-dialog
+    title="Excluir Proprietário"
+    [message]="'Deseja excluir ' + deletando()!.nome + '? Esta ação não pode ser desfeita.'"
+    (confirmed)="excluir()"
+    (cancelled)="deletando.set(null)"
+  />
+}

@@ -1,0 +1,101 @@
+<div class="modal-backdrop" (click)="fechar()"></div>
+
+<div class="modal-panel">
+
+  <!-- Header -->
+  <div class="panel-header">
+    <div class="panel-header-info">
+      <div class="panel-icon">⚠️</div>
+      <div>
+        <h2 class="panel-title">Autuações</h2>
+        <p class="panel-subtitle">
+          Veículo <strong class="placa-inline">{{ veiculo().placa }}</strong>
+          — {{ veiculo().marca }} {{ veiculo().modelo }}
+        </p>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-icon" (click)="fechar()" title="Fechar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Formulário de nova autuação -->
+  @if (showForm()) {
+    <form class="autuacao-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <div class="form-group" style="flex: 2">
+          <label class="form-label">Descrição *</label>
+          <input class="form-control" formControlName="descricao" placeholder="Ex: Excesso de velocidade" />
+          @if (descricao.invalid && descricao.touched) {
+            <span class="form-error">Descrição obrigatória (mín. 5 caracteres)</span>
+          }
+        </div>
+        <div class="form-group" style="flex: 1">
+          <label class="form-label">Valor da Multa (R$) *</label>
+          <input class="form-control" type="number" step="0.01" min="0.01"
+                 formControlName="valorMulta" placeholder="0,00" />
+          @if (valorMulta.invalid && valorMulta.touched) {
+            <span class="form-error">Valor obrigatório e maior que R$ 0</span>
+          }
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" (click)="fecharForm()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="salvando()">
+          @if (salvando()) { <span class="btn-spinner"></span> } Registrar Autuação
+        </button>
+      </div>
+    </form>
+  } @else {
+    <div class="panel-actions">
+      <button class="btn btn-primary" (click)="abrirForm()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Nova Autuação
+      </button>
+    </div>
+  }
+
+  <!-- Totalizador -->
+  @if (autuacoes().length > 0) {
+    <div class="sumario">
+      <span class="sumario-item">
+        <strong>{{ autuacoes().length }}</strong> autuação(ões)
+      </span>
+      <span class="sumario-sep">·</span>
+      <span class="sumario-item sumario-valor">
+        Total em multas: <strong>{{ totalMultas() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+      </span>
+    </div>
+  }
+
+  <!-- Lista de autuações -->
+  @if (loading()) {
+    <div class="loading-container"><div class="spinner"></div></div>
+  } @else if (autuacoes().length === 0) {
+    <div class="empty-state">
+      <div class="empty-state-icon">📋</div>
+      <div class="empty-state-title">Nenhuma autuação registrada</div>
+      <div class="empty-state-text">Clique em "Nova Autuação" para registrar a primeira.</div>
+    </div>
+  } @else {
+    <div class="autuacao-list">
+      @for (a of autuacoes(); track a.id) {
+        <div class="autuacao-card">
+          <div class="autuacao-card-header">
+            <span class="autuacao-id">#{{ a.id }}</span>
+            <span class="autuacao-data">{{ a.dataOcorrencia | date:'dd/MM/yyyy HH:mm':'':'' }}</span>
+          </div>
+          <p class="autuacao-descricao">{{ a.descricao }}</p>
+          <div class="autuacao-multa">
+            <span class="multa-label">Valor da Multa</span>
+            <span class="multa-valor">{{ a.valorMulta | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

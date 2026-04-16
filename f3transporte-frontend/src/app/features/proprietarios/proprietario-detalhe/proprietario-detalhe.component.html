@@ -1,0 +1,137 @@
+@if (loading()) {
+  <div class="loading-container"><div class="spinner"></div></div>
+} @else if (proprietario()) {
+  <div class="page page-enter">
+
+    <!-- Back + Header -->
+    <div class="page-header">
+      <div class="header-left">
+        <button class="btn btn-ghost btn-back" (click)="voltar()" title="Voltar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          Proprietários
+        </button>
+        <div>
+          <h1 class="page-header-title">{{ proprietario()!.nome }}</h1>
+          <p class="page-header-subtitle">Detalhes do proprietário</p>
+        </div>
+      </div>
+      <button class="btn btn-outline" (click)="showEditForm.set(true)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        Editar
+      </button>
+    </div>
+
+    <!-- Info Cards -->
+    <div class="info-grid">
+      <div class="info-card">
+        <span class="info-label">E-mail</span>
+        <span class="info-value">{{ proprietario()!.email }}</span>
+      </div>
+      <div class="info-card">
+        <span class="info-label">Telefone</span>
+        <span class="info-value">{{ proprietario()!.telefone }}</span>
+      </div>
+      <div class="info-card stat-card">
+        <span class="info-label">Veículos</span>
+        <span class="info-value stat-big">{{ veiculos().length }}</span>
+      </div>
+      <div class="info-card stat-card stat-success">
+        <span class="info-label">Regulares</span>
+        <span class="info-value stat-big">{{ totalRegulares() }}</span>
+      </div>
+      <div class="info-card stat-card stat-danger">
+        <span class="info-label">Apreendidos</span>
+        <span class="info-value stat-big">{{ totalApreendidos() }}</span>
+      </div>
+    </div>
+
+    <!-- Vehicles Table -->
+    <div class="section-header">
+      <h2 class="section-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="1" y="3" width="15" height="13" rx="2"/>
+          <path d="M1 13l4-4 4 4 4-6 4 6"/>
+        </svg>
+        Frota vinculada
+      </h2>
+    </div>
+
+    @if (veiculos().length === 0) {
+      <div class="empty-state">
+        <div class="empty-state-icon">🚗</div>
+        <div class="empty-state-title">Nenhum veículo vinculado</div>
+        <div class="empty-state-text">Este proprietário ainda não possui veículos cadastrados.</div>
+      </div>
+    } @else {
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Placa</th>
+              <th>Marca / Modelo</th>
+              <th>Status</th>
+              <th>Cadastro</th>
+              <th class="col-actions">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of veiculos(); track v.id) {
+              <tr [class.row-apreendido]="v.status === 'APREENDIDO'">
+                <td class="id-cell">#{{ v.id }}</td>
+                <td class="placa-cell"><strong>{{ v.placa }}</strong></td>
+                <td>{{ v.marca }} {{ v.modelo }}</td>
+                <td>
+                  <span class="badge" [class]="v.status === 'REGULAR' ? 'badge-success' : 'badge-danger'">
+                    <span class="badge-dot"></span>
+                    {{ v.status === 'REGULAR' ? 'Regular' : 'Apreendido' }}
+                  </span>
+                  @if (v.dataApreensao) {
+                    <div class="apreensao-date" [title]="'Apreendido em ' + (v.dataApreensao | date:'dd/MM/yyyy HH:mm')">
+                      {{ v.dataApreensao | date:'dd/MM/yy' }}
+                    </div>
+                  }
+                </td>
+                <td class="date-cell">{{ v.dataCadastro | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <div class="actions-cell justify-end">
+                    <button class="btn btn-ghost btn-icon" title="Ver Autuações" (click)="abrirAutuacoes(v)">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}
+
+<!-- Edit Modal -->
+@if (showEditForm()) {
+  <app-proprietario-form
+    [proprietario]="proprietario()"
+    (saved)="onSaved()"
+    (cancelled)="showEditForm.set(false)"
+  />
+}
+
+<!-- Autuações Panel -->
+@if (veiculoAutuacoes()) {
+  <app-autuacao-list
+    [veiculo]="veiculoAutuacoes()!"
+    (fechado)="fecharAutuacoes()"
+  />
+}

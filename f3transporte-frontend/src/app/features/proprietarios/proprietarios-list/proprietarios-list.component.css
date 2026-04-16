@@ -1,0 +1,62 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.col-actions {
+  text-align: right;
+}
+
+.justify-end {
+  justify-content: flex-end;
+}
+
+.id-cell {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.email-cell {
+  color: var(--text-secondary);
+}
+
+.phone-cell {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.btn-delete {
+  color: var(--danger);
+}
+
+.btn-delete:hover {
+  background: var(--danger-bg);
+}
+
+/* Sort */
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+th.sortable:hover {
+  background: var(--bg-hover, rgba(255,255,255,0.05));
+}
+
+.sort-icon {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 0.7rem;
+  opacity: 0.6;
+  vertical-align: middle;
+}

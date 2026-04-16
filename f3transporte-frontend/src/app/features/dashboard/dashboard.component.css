@@ -1,0 +1,32 @@
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.stat-icon-blue  { background: linear-gradient(135deg, #3b82f6, #818cf8); color: #fff; }
+.stat-icon-green { background: linear-gradient(135deg, #10b981, #34d399); color: #fff; }
+.stat-icon-red   { background: linear-gradient(135deg, #ef4444, #f87171); color: #fff; }
+.stat-icon-cyan  { background: linear-gradient(135deg, #06b6d4, #22d3ee); color: #fff; }
+
+.stat-value-green { color: var(--success); }
+.stat-value-red   { color: var(--danger); }
+
+.recent-section {
+  margin-top: 32px;
+}
+
+.see-all-link {
+  margin-left: auto;
+  font-size: 0.8rem;
+}
+
+.date-cell {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}

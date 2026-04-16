@@ -1,0 +1,95 @@
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.btn-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.btn-back:hover {
+  color: var(--text-primary);
+}
+
+/* Info grid */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+.info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 12px);
+}
+
+.info-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.info-value {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  word-break: break-all;
+}
+
+.stat-card {
+  text-align: center;
+}
+
+.stat-big {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stat-success .stat-big { color: var(--success, #22c55e); }
+.stat-danger  .stat-big { color: var(--danger);           }
+
+/* Section */
+.section-header {
+  margin-bottom: 14px;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Table reuse */
+.id-cell      { color: var(--text-muted); font-size: 0.8rem; }
+.placa-cell   { font-family: 'Courier New', monospace; letter-spacing: 0.05em; }
+.date-cell    { color: var(--text-secondary); font-size: 0.8rem; }
+.badge-dot    { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.col-actions  { text-align: right; }
+.justify-end  { justify-content: flex-end; }
+
+.row-apreendido td        { opacity: 0.85; }
+.row-apreendido .placa-cell strong { color: var(--danger); }
+
+.apreensao-date {
+  font-size: 0.7rem;
+  color: var(--danger);
+  opacity: 0.8;
+  margin-top: 2px;
+}
